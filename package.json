@@ -1,0 +1,13 @@
+{
+  "name": "wt2-1-batyrkhan",
+  "version": "1.0.0",
+  "description": "A1 Variant 1: Library late fee calculator on plain Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "author": "Bogdat Batyrkhan", 
+  "dependencies": {}
+}
