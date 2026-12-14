@@ -1,0 +1,13 @@
+[
+  {
+    "id": "seed-1",
+    "input": {
+      "dueDate": "2026-09-01",
+      "returnDate": "2026-09-15",
+      "bookType": "rare",
+      "borrower": "Bogdat Batyrkhan (251088)"
+    },
+    "result": { "overdueDays": 14, "fee": 2800, "status": "late" },
+    "createdAt": "2026-09-15T10:00:00.000Z"
+  }
+]
