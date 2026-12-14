@@ -73,11 +73,27 @@ function resultPage(record, lastRecords) {
     </tr>`;
   }
 
-  function notFound(res, pathname) {
+  return page(`
+    <h1>Result</h1>
+    <p>Due date: <b>${record.input.dueDate}</b></p>
+    <p>Return date: <b>${record.input.returnDate}</b></p>
+    <p>Book type: <b>${record.input.bookType}</b></p>
+    <p>Overdue days: <b>${record.result.overdueDays}</b></p>
+    <p>Fee: <b>${record.result.fee} KZT</b></p>
+    <p>Status: ${statusBadge(record.result.status)}</p>
+    <p><a href="/">Calculate again</a> · <a href="#history">Last 10 calculations</a></p>
+    <h2 id="history">Last 10 calculations</h2>
+    <table>
+      <tr><th>Due</th><th>Returned</th><th>Type</th><th>Days</th><th>Fee</th><th>Status</th></tr>
+      ${rows}
+    </table>
+  `);
+}
+
+function notFound(res, pathname) {
   if (pathname.startsWith('/api/')) {
     sendJson(res, 404, { error: 'NotFound' });
   } else {
     sendHtml(res, 404, page('<h1>404 — Page not found</h1><a href="/">Home</a>'));
   }
-}
 }
