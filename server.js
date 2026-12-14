@@ -97,3 +97,130 @@ function notFound(res, pathname) {
     sendHtml(res, 404, page('<h1>404 — Page not found</h1><a href="/">Home</a>'));
   }
 }
+
+function methodNotAllowed(res, pathname, allow) {
+  res.setHeader('Allow', allow);
+  if (pathname.startsWith('/api/')) {
+    sendJson(res, 405, { error: 'MethodNotAllowed', allow });
+  } else {
+    sendHtml(res, 405, page(`<h1>405 — Method not allowed</h1><p>Use ${allow}</p>`));
+  }
+}
+
+async function handleRequest(req, res) {
+  const url = new URL(req.url, 'http://localhost');
+  const pathname = url.pathname;
+  const method = req.method;
+
+  if (pathname === '/') {
+    if (method !== 'GET') return methodNotAllowed(res, pathname, 'GET');
+    return sendHtml(res, 200, await formPage({}, {}));
+  }
+
+  if (pathname === '/style.css') {
+    if (method !== 'GET') return methodNotAllowed(res, pathname, 'GET');
+    const css = await fs.readFile(path.join(__dirname, 'public', 'style.css'), 'utf8');
+    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+    return res.end(css);
+  }
+
+  if (pathname === '/calculate') {
+    if (method !== 'POST') return methodNotAllowed(res, pathname, 'POST');
+
+    let body;
+    try {
+      body = await readBody(req);
+    } catch (err) {
+      if (err.status === 413) {
+        return sendHtml(res, 413, page('<h1>413 — The form data is larger than 10 KB</h1>'), { Connection: 'close' });
+      }
+      throw err;
+    }
+
+    const data = parseQuery(body);
+    const { ok, values, errors } = validate(data);
+    if (!ok) {
+      return sendHtml(res, 400, await formPage(data, errors));
+    }
+
+    const record = await storage.addRecord(values, calculateFee(values));
+    const lastRecords = await storage.getHistory(10);
+    return sendHtml(res, 200, resultPage(record, lastRecords));
+  }
+
+  if (pathname === '/api/calculate') {
+    if (method !== 'GET') return methodNotAllowed(res, pathname, 'GET');
+
+    const { ok, values, errors } = validate(Object.fromEntries(url.searchParams));
+    if (!ok) {
+      return sendJson(res, 400, { error: 'ValidationError', details: errors });
+    }
+
+    const record = await storage.addRecord(values, calculateFee(values));
+    return sendJson(res, 200, {
+      input: record.input,
+      result: record.result,
+      calculatedAt: record.createdAt,
+    });
+  }
+
+  if (pathname === '/api/history') {
+    if (method === 'GET') {
+      let limit = 20;
+      const limitText = url.searchParams.get('limit');
+      if (limitText !== null) {
+        limit = Number(limitText);
+        if (limitText.trim() === '' || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+          return sendJson(res, 400, {
+            error: 'ValidationError',
+            details: { limit: 'limit must be a whole number from 1 to 100' },
+          });
+        }
+      }
+      return sendJson(res, 200, await storage.getHistory(limit));
+    }
+
+    if (method === 'DELETE') {
+      await storage.clearHistory();
+      res.writeHead(204);
+      return res.end();
+    }
+
+    return methodNotAllowed(res, pathname, 'GET, DELETE');
+  }
+
+  if (pathname === '/about') {
+    if (method !== 'GET') return methodNotAllowed(res, pathname, 'GET');
+    return sendHtml(res, 200, page(`
+      <h1>About</h1>
+      <p>Name: Bogdat Batyrkhan</p>
+      <p>Student ID: 251088</p>
+      <p>Variant: 1</p>
+      <p>Domain: Library and Book Loans</p>
+    `));
+  }
+
+  notFound(res, pathname);
+}
+
+const server = http.createServer(async (req, res) => {
+  const start = performance.now();
+
+  res.on('finish', () => {
+    const ms = (performance.now() - start).toFixed(1);
+    console.log(`${new Date().toISOString()} ${req.method} ${req.url} ${res.statusCode} ${ms}ms`);
+  });
+
+  try {
+    await handleRequest(req, res);
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) {
+      sendJson(res, 500, { error: 'InternalServerError', message: 'Something went wrong' });
+    }
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Server: http://localhost:${PORT}`);
+});
