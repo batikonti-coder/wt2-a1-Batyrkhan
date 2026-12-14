@@ -15,3 +15,52 @@ label {
   margin-top: 12px;
   font-weight: bold;
 }
+
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+button {
+  margin-top: 16px;
+  background: #2f5d50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.errors {
+  color: #a32020;
+  background: #fde4e4;
+  padding: 10px 10px 10px 30px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border-bottom: 1px solid #ccc;
+  padding: 6px;
+  text-align: left;
+}
+
+.status {
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.on-time { background: #d4f4dd; color: #1e7b3a; }
+.late { background: #fff3cd; color: #8a5a00; }
+.capped { background: #fde4e4; color: #a32020; }
+
+footer {
+  text-align: center;
+  padding: 15px;
+  color: #666;
+}
