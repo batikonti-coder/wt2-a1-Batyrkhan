@@ -8,6 +8,26 @@
 </head>
 <body>
   <main>
+    <h1>Late fee calculator</h1>
+    <p>Regular book: 50 KZT per day. Rare book: 200 KZT per day. Maximum: 5000 KZT.</p>
+    <form method="POST" action="/calculate">
+      <label for="dueDate">Due date</label>
+      <input id="dueDate" name="dueDate" type="date" min="2000-01-01" max="2100-12-31" required value="{{dueDate}}">
+
+      <label for="returnDate">Return date</label>
+      <input id="returnDate" name="returnDate" type="date" min="2000-01-01" max="2100-12-31" required value="{{returnDate}}">
+
+      <label for="bookType">Book type</label>
+      <select id="bookType" name="bookType" required>
+        <option value="">Choose...</option>
+        <option value="regular" {{regular}}>Regular</option>
+        <option value="rare" {{rare}}>Rare</option>
+      </select>
+
+      <button type="submit">Calculate</button>
+    </form>
+
+    <p><a href="/about">About</a></p>
   </main>
 </body>
 </html>
