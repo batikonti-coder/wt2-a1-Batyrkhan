@@ -18,3 +18,66 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+function page(content) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library late fee</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>${content}</main>
+  ${FOOTER}
+</body>
+</html>`;
+}
+
+async function formPage(values, errors) {
+  const html = await fs.readFile(path.join(__dirname, 'public', 'index.html'), 'utf8');
+
+  let errorList = '';
+  for (const field in errors) {
+    errorList += `<li>${escapeHtml(errors[field])}</li>`;
+  }
+  if (errorList !== '') {
+    errorList = `<ul class="errors">${errorList}</ul>`;
+  }
+
+  return html
+    .replace('{{errors}}', errorList)
+    .replace('{{dueDate}}', escapeHtml(values.dueDate))
+    .replace('{{returnDate}}', escapeHtml(values.returnDate))
+    .replace('{{regular}}', values.bookType === 'regular' ? 'selected' : '')
+    .replace('{{rare}}', values.bookType === 'rare' ? 'selected' : '')
+    .replace('{{footer}}', FOOTER);
+}
+
+function statusBadge(status) {
+  const cssClass = status.replace(' ', '-');
+  return `<span class="status ${cssClass}">${status}</span>`;
+}
+
+function resultPage(record, lastRecords) {
+  let rows = '';
+  for (const r of lastRecords) {
+    rows += `<tr>
+      <td>${r.input.dueDate}</td>
+      <td>${r.input.returnDate}</td>
+      <td>${r.input.bookType}</td>
+      <td>${r.result.overdueDays}</td>
+      <td>${r.result.fee} KZT</td>
+      <td>${statusBadge(r.result.status)}</td>
+    </tr>`;
+  }
+
+  function notFound(res, pathname) {
+  if (pathname.startsWith('/api/')) {
+    sendJson(res, 404, { error: 'NotFound' });
+  } else {
+    sendHtml(res, 404, page('<h1>404 — Page not found</h1><a href="/">Home</a>'));
+  }
+}
+}
